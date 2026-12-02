@@ -207,7 +207,7 @@ npm run bench
 - [ ] 中文、emoji 显示位置正确
 - [ ] `portable-pty` 起 PowerShell，中文不乱码
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m0`，并写 `docs/m0-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m0`，写 `docs/m0-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 **M0 不过，不进 M1。** 如果吞吐差得远，先查字形缓存和 damage 用法。
 
@@ -228,7 +228,7 @@ npm run bench
 - [ ] 终端里的 URL 可点击，用系统浏览器打开
 - [ ] 窗口缩放时 resize 正确，内容不丢
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m1`，并写 `docs/m1-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m1`，写 `docs/m1-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ### M2 — SSH
 
@@ -249,7 +249,7 @@ npm run bench
 - [ ] 关终端后开 SFTP，不重新登录（连接复用）
 - [ ] 长命令（`sleep 600`）不被超时杀掉
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m2`，并写 `docs/m2-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m2`，写 `docs/m2-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ### M3 — 会话外壳
 
@@ -263,7 +263,7 @@ npm run bench
 - [ ] 广播输入：一个键盘发到 4 个会话
 - [ ] 会话日志：开、写、轮转、脱敏
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m3`，并写 `docs/m3-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m3`，写 `docs/m3-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ### M4 — SFTP
 
@@ -283,7 +283,7 @@ npm run bench
 - [ ] 手动导航后退出跟随模式
 - [ ] 断网 → 传输标记失败 → 可重试
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m4`，并写 `docs/m4-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m4`，写 `docs/m4-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ### M5 — 串口 / 本地 / 连接管理
 
@@ -303,7 +303,7 @@ npm run bench
 - [ ] 密码保存到系统钥匙串，重启后能连
 - [ ] keyring 不可用时明确报错，不静默降级
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m5`，并写 `docs/m5-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m5`，写 `docs/m5-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ### M6 — 发布
 
@@ -316,7 +316,7 @@ npm run bench
 - [ ] 自动更新能走通
 - [ ] Windows 签名有效（SmartScreen 不拦）
 
-**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，然后 `git tag m6`，并写 `docs/m6-report.md`。
+**收尾**：按 `AGENTS.md` §10 做自检 + 代码走查 + 性能对比，`git tag m6`，写 `docs/m6-report.md`，然后 `./scripts/push-milestone.sh`（推送失败不算未完成）。
 
 ---
 

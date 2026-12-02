@@ -1,0 +1,18 @@
+# 统一换行：仓库内文本文件用 LF，避免 Windows 上 shell 脚本被 CRLF 破坏
+* text=auto eol=lf
+
+# 明确几个必须 LF 的类型
+*.sh    text eol=lf
+*.rs    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.json  text eol=lf
+
+# 二进制
+*.png   binary
+*.ico   binary
+*.jpg   binary
+*.woff  binary
+*.woff2 binary

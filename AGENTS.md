@@ -301,13 +301,33 @@ cargo run --release -p remotedog-core --example throughput
 
 同机器对比才有意义。换了机器要在报告里注明。
 
-### 10.4 提交与打标签
+### 10.4 提交、打标签与推送
 
 ```bash
 git add -A
-git commit -m "milestone(M0): 技术验证通过，端到端 63.4 MiB/s"
-git tag m0
+git commit -m "milestone(MN): 一句话说明"
+git tag mN
+./scripts/push-milestone.sh
 ```
+
+**推送是"尽力而为"，不是里程碑完成的前提。**
+
+- 远程：`https://github.com/Ycxtlll/RemoteDog.git`，远程名 `origin`，分支 `main`
+- 脚本先探测 `http://127.0.0.1:7890`：通则给 github.com 挂代理，不通则直连
+- 推送超时 90 秒，可用 `PUSH_TIMEOUT` 环境变量覆盖
+- **无论成败退出码都是 0**，不中断收尾流程
+- 结果写入 `.git/push-last-status`（不入库），下次可查
+
+失败时的处理对照：
+
+| 现象 | 原因 | 下一步 |
+|---|---|---|
+| `403` / `Permission to ... denied` | 当前 git 凭据不属于仓库所有者 | 在有权限的账号下生成 PAT，替换系统凭据管理器里的旧凭据 |
+| `Authentication failed` / `could not read Username` | 没有可用凭据 | 配置 PAT。国内网络记得确认代理在跑 |
+| `timeout` / `Could not resolve host` | 网络不通 | 忽略。本地提交不受影响，下次里程碑会再试 |
+| `non-fast-forward` / `rejected` | 远程有新提交 | `git pull --rebase` 后重推 |
+
+**为什么不把推送设成硬性要求**：网络和凭据问题不该卡住开发节奏。里程碑的价值在 review 和本地提交，不在那一次网络往返。失败记录在案即可，下一次自动重试。
 
 一个里程碑一个 commit，不要把两个阶段的改动混在一起。tag 用于回滚和跨里程碑对比。
 
@@ -318,6 +338,7 @@ git tag m0
 3. Review 发现的问题（必修 / 记录）
 4. 遗留 TODO
 5. 下一步
+6. 推送结果（成功 / 失败原因）
 
 ### 10.5 为什么强制
 
