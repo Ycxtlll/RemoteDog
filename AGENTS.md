@@ -379,3 +379,5 @@ git tag m0
 | `docs/07-serial-local-conn.md` | 串口、本地终端、连接管理 | 改这三块时 |
 | `docs/08-security.md` | 安全模型、凭据流、审计清单 | 碰凭据或用户输入时 |
 | `docs/09-testing-and-milestones.md` | 测试策略、性能基准、里程碑清单 | 每个阶段开始/结束时 |
+| `docs/m{N}-report.md` | 各里程碑的目标 vs 实测、偏差原因、遗留 TODO | 进下一阶段前 |
+| `docs/reviews/m{N}.md` | 各里程碑的 review 记录（必修项、记录项） | review 时对照 |
