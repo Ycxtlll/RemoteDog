@@ -326,6 +326,15 @@ git tag mN
 | `Authentication failed` / `could not read Username` | 没有可用凭据 | 配置 PAT。国内网络记得确认代理在跑 |
 | `timeout` / `Could not resolve host` | 网络不通 | 忽略。本地提交不受影响，下次里程碑会再试 |
 | `non-fast-forward` / `rejected` | 远程有新提交 | `git pull --rebase` 后重推 |
+| `Load key ... Permission denied` | 运行环境不允许读 `~/.ssh` 私钥 | 换到普通终端手动跑 `./scripts/push-milestone.sh` |
+
+**SSH 的两个前置条件**（缺一不可）：
+
+1. `~/.ssh` 里有多把密钥时，必须用 `SSH_KEY` 显式指定，否则 ssh 会先试 `id_ed25519`，失败后再试 `id_rsa`，报错看着像"没配密钥"：
+   ```bash
+   SSH_KEY=~/.ssh/id_rsa ./scripts/push-milestone.sh
+   ```
+2. 国内直连 22 / 443 都不通，必须走代理。脚本用 `scripts/ssh-proxy.js` 把 HTTP CONNECT 包成 `ProxyCommand`，Node 缺失时会跳过并说明。
 
 **为什么不把推送设成硬性要求**：网络和凭据问题不该卡住开发节奏。里程碑的价值在 review 和本地提交，不在那一次网络往返。失败记录在案即可，下一次自动重试。
 
