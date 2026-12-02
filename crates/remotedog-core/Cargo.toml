@@ -1,0 +1,23 @@
+[package]
+name = "remotedog-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Terminal engine, frame protocol and flow control for RemoteDog"
+
+[dependencies]
+alacritty_terminal.workspace = true
+postcard.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+encoding_rs.workspace = true
+regex.workspace = true
+portable-pty.workspace = true
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "throughput"
+harness = false

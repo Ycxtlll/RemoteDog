@@ -1,0 +1,29 @@
+# 构建产物
+/target
+**/target
+
+# 参考仓库：Netcatty 的浅克隆，只读参考，不入库
+# 重新获取：git clone --depth 1 https://github.com/binaricat/Netcatty.git ref-netcatty
+/ref-netcatty
+
+# Node
+node_modules
+dist
+dist-ssr
+*.local
+
+# Tauri
+src-tauri/target
+src-tauri/gen
+
+# 编辑器与系统
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+*.tmp
+/tmp
