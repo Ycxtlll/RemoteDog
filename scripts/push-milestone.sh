@@ -111,12 +111,12 @@ esac
 log "推送 $BRANCH 及标签 → $REMOTE_URL …"
 
 # --follow-tags 只推 annotated tag，轻量标签（git tag m0 默认创建）会被漏掉，
-# 所以显式用 --tags。
+# 所以显式用 --tags。-u 顺手把 upstream 追踪配上。
 attempt=1
 max_attempts="${PUSH_ATTEMPTS:-3}"
 while : ; do
     output="$(GIT_TERMINAL_PROMPT=0 timeout "$TIMEOUT" \
-        git push --tags "$REMOTE" "$BRANCH" 2>&1)"
+        git push --tags -u "$REMOTE" "$BRANCH" 2>&1)"
     code=$?
     [ "$code" -eq 0 ] && break
 
