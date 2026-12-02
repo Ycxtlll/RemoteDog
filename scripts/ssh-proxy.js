@@ -8,6 +8,12 @@
 //   ssh -o ProxyCommand="node scripts/ssh-proxy.js %h %p"
 //
 // 代理地址默认 127.0.0.1:7890，可用 PROXY_HOST / PROXY_PORT 覆盖。
+//
+// 两个容易踩的点：
+//   1. stdin 收到 EOF 时**不能**立刻关 socket。git 的请求-响应模式里，
+//      客户端发完请求就 EOF，此时服务器还没回数据；提前 half-close 会让
+//      部分代理直接拆掉隧道，表现为 "Connection closed by UNKNOWN port 65535"。
+//   2. stdout 写入有背压。一次 push 可能几 MB，不处理会让缓冲区无限涨。
 
 const net = require('net');
 
@@ -24,15 +30,24 @@ const sock = net.connect(proxyPort, proxyHost, () => {
   sock.write(`CONNECT ${host}:${port} HTTP/1.1\r\nHost: ${host}:${port}\r\n\r\n`);
 });
 
+sock.setNoDelay(true);
+
 let handshaken = false;
 let pending = Buffer.alloc(0);
 const MAX_HEADER = 8192;
 
-sock.setNoDelay(true);
+// stdout 写满时暂停读 socket，腾出空间后再恢复
+function forward(chunk) {
+  if (!process.stdout.write(chunk)) {
+    sock.pause();
+  }
+}
+process.stdout.on('drain', () => sock.resume());
+process.stdout.on('error', () => process.exit(0));
 
 sock.on('data', (chunk) => {
   if (handshaken) {
-    process.stdout.write(chunk);
+    forward(chunk);
     return;
   }
 
@@ -54,8 +69,8 @@ sock.on('data', (chunk) => {
 
   handshaken = true;
   const rest = pending.slice(end + 4); // 头部之后可能已经带了隧道数据
-  if (rest.length) process.stdout.write(rest);
   pending = Buffer.alloc(0);
+  if (rest.length) forward(rest);
 });
 
 sock.on('error', (err) => {
@@ -63,7 +78,26 @@ sock.on('error', (err) => {
   process.exit(1);
 });
 
-process.stdin.on('data', (d) => sock.write(d));
-process.stdin.on('end', () => sock.end());
+sock.on('end', () => {
+  // 服务器发完了，把 stdout 也关掉，让 ssh 知道流结束
+  process.stdout.end();
+});
+
+sock.on('close', () => {
+  // 等 stdout flush 完再退出，否则最后几 KB 会丢
+  process.stdout.end(() => process.exit(0));
+});
+
+process.stdin.on('data', (d) => {
+  if (!sock.write(d)) {
+    process.stdin.pause();
+  }
+});
+sock.on('drain', () => process.stdin.resume());
+
+process.stdin.on('end', () => {
+  // 不关闭 socket：ssh 关闭 stdin 后通常还在等服务器响应。
+  // 真正的结束由 socket 自己决定（见上面的 'end' / 'close'）。
+});
+
 process.stdin.on('error', () => process.exit(0));
-sock.on('close', () => process.exit(0));

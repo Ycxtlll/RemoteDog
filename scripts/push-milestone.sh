@@ -18,7 +18,8 @@ REMOTE="origin"
 TIMEOUT="${PUSH_TIMEOUT:-90}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GIT_DIR="$(git rev-parse --git-dir 2>/dev/null)"
+# 必须是绝对路径：GIT_SSH_COMMAND 交给 ssh 后，工作目录不一定是仓库根
+GIT_DIR="$(git rev-parse --absolute-git-dir 2>/dev/null)"
 STATUS_FILE="${GIT_DIR}/push-last-status"
 
 log() { printf '%s\n' "$*"; }
@@ -108,9 +109,30 @@ esac
 
 # ---- 2. 推送 ----
 log "推送 $BRANCH 及标签 → $REMOTE_URL …"
-output="$(GIT_TERMINAL_PROMPT=0 timeout "$TIMEOUT" \
-    git push --follow-tags "$REMOTE" "$BRANCH" 2>&1)"
-code=$?
+
+# --follow-tags 只推 annotated tag，轻量标签（git tag m0 默认创建）会被漏掉，
+# 所以显式用 --tags。
+attempt=1
+max_attempts="${PUSH_ATTEMPTS:-3}"
+while : ; do
+    output="$(GIT_TERMINAL_PROMPT=0 timeout "$TIMEOUT" \
+        git push --tags "$REMOTE" "$BRANCH" 2>&1)"
+    code=$?
+    [ "$code" -eq 0 ] && break
+
+    # 只对网络类失败重试：认证问题重试多少次都一样
+    case "$output" in
+        *"timed out"*|*"timeout"*|*"Connection closed"*|*"Could not resolve"*|*"Connection reset"*)
+            if [ "$attempt" -lt "$max_attempts" ]; then
+                log "第 $attempt 次失败（网络抖动），2 秒后重试…"
+                attempt=$((attempt + 1))
+                sleep 2
+                continue
+            fi
+            ;;
+    esac
+    break
+done
 
 if [ "$code" -eq 0 ]; then
     log "推送成功"

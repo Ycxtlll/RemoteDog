@@ -199,7 +199,7 @@ cargo test -p remotedog-core
 | 代码走查 | 必修 6 项，已全部修复；记录 5 项，归档待处理 |
 | 性能对比 | 端到端 63.4 → 61.5（−3%，噪声范围内），无退步 |
 | 提交 | `0171271`，tag `m0`，27 个文件 / 7989 行 |
-| 推送 | ❌ 失败（403）。本机凭据属于 `willcyl-jpg`，仓库在 `Ycxtlll` 名下，无写权限。按规则放弃，本地提交已保留 |
+| 推送 | ✅ 成功（SSH over CONNECT，`refs/heads/main` + `refs/tags/m0` 均已上远程） |
 
 最有价值的三个发现：
 
@@ -208,3 +208,20 @@ cargo test -p remotedog-core
 3. **`take_frame` 可被静默忽略**——加 `#[must_use]` 后编译器立刻指出一处漏用。
 
 详细记录见 [`docs/reviews/m0.md`](./reviews/m0.md)。
+
+---
+
+## 9. 推送问题排查记录
+
+首次推送走 HTTPS 失败，换 SSH 后又遇到三个坑，逐个记下来免得下次再踩。
+
+| 环节 | 现象 | 原因 | 改法 |
+|---|---|---|---|
+| HTTPS | `403 Permission to ... denied to willcyl-jpg` | 本机凭据缓存的是另一个账号，仓库在 `Ycxtlll` 名下 | 改用 SSH，不与 HTTPS 凭据纠缠 |
+| SSH 直连 | 22 / 443 端口都不通 | 国内网络 | 写 `scripts/ssh-proxy.js`，把 HTTP CONNECT 包成 `ProxyCommand` |
+| SSH 隧道 | `Connection closed by UNKNOWN port 65535` | `GIT_SSH_COMMAND` 里的配置文件用的相对路径，ssh 的工作目录不是仓库根，读不到配置 | `git rev-parse --absolute-git-dir` |
+| SSH 隧道 | `ls-remote` 必失败，`push` 能成功 | 隧道在 stdin EOF 时立刻关 socket。git 发完请求就 EOF，此时服务器还没回数据，隧道被提前拆掉 | stdin EOF 不再关 socket，由 socket 自己结束；补 stdout 背压 |
+| 标签 | 远程没有 `m0` | `--follow-tags` 只推 annotated tag，`git tag m0` 创建的是轻量标签 | 改用 `git push --tags` |
+| 网络 | 偶发 `Connection timed out during banner exchange` | 代理抖动 | 对网络类失败重试 3 次，认证类不重试 |
+
+**结论**：`./scripts/push-milestone.sh` 现在可以稳定推送。代理没开时会提示并放弃，不影响里程碑完成。

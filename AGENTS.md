@@ -336,6 +336,8 @@ git tag mN
    ```
 2. 国内直连 22 / 443 都不通，必须走代理。脚本用 `scripts/ssh-proxy.js` 把 HTTP CONNECT 包成 `ProxyCommand`，Node 缺失时会跳过并说明。
 
+**改 `ssh-proxy.js` 时注意**：stdin 收到 EOF 时**不要**关闭 socket。git 是请求-响应模式，客户端发完请求就 EOF，此时服务器还没回数据；提前 half-close 会让代理拆掉隧道，报 `Connection closed by UNKNOWN port 65535`。这个坑排查了很久，见 `docs/m0-report.md` §9。
+
 **为什么不把推送设成硬性要求**：网络和凭据问题不该卡住开发节奏。里程碑的价值在 review 和本地提交，不在那一次网络往返。失败记录在案即可，下一次自动重试。
 
 一个里程碑一个 commit，不要把两个阶段的改动混在一起。tag 用于回滚和跨里程碑对比。
